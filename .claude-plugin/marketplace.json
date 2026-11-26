@@ -1,0 +1,17 @@
+{
+  "name": "fermata",
+  "owner": {
+    "name": "Fermata"
+  },
+  "metadata": {
+    "description": "Skills from Fermata, the score player (fermatissimo.com)"
+  },
+  "plugins": [
+    {
+      "name": "scan-to-score",
+      "source": "./plugins/scan-to-score",
+      "description": "Turn scanned sheet music (a PDF or photos) into MusicXML: an open music-reading model and Claude read every bar, and you answer a few pointed questions where they disagree.",
+      "category": "productivity"
+    }
+  ]
+}

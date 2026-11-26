@@ -1,0 +1,25 @@
+# The .fmn compiler alone, for the skill: `fmn score.fmn [--out score.musicxml]`.
+# A workspace of its own (never a member of Fermata's), so it builds with
+# nothing but anyhow. src/transcribe.rs is Fermata's compiler, copied in by
+# scripts/build-transcribe-skill.sh.
+[package]
+name = "fmn"
+version = "0.1.0"
+edition = "2021"
+license = "Apache-2.0"
+
+[workspace]
+
+[[bin]]
+name = "fmn"
+path = "src/main.rs"
+test = false
+
+[dependencies]
+anyhow = "1"
+
+[profile.release]
+opt-level = "s"
+lto = true
+strip = true
+panic = "abort"

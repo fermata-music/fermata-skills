@@ -1,0 +1,9 @@
+Fermata skills: scan-to-score
+Copyright 2026 Ed Wei
+
+Licensed under the Apache License, Version 2.0 (see LICENSE).
+
+This software does not include homr (https://github.com/liebharc/homr,
+AGPL-3.0) or uv (https://github.com/astral-sh/uv, MIT or Apache-2.0).
+scan-to-score installs each on the user's own machine, on first use, from
+its own publisher, under its own licence.

@@ -1,0 +1,57 @@
+# Fermata skills
+
+## scan-to-score: sheet music to MusicXML
+
+A plugin for Claude Code that turns scanned or photographed sheet music
+into MusicXML you can open in MuseScore, Dorico, Sibelius, Finale or any
+notation app, and hear in [Fermata](https://app.fermatissimo.com).
+
+Two readers go through every bar: [homr](https://github.com/liebharc/homr),
+an open music-reading model that runs on your machine, and Claude, which
+reads each system of the scan with homr's reading as a draft. A compiler
+refuses any bar whose rhythm does not add up. Where the two readers still
+disagree about a notehead or an accidental, you are asked about exactly
+that, on a page in your browser, with the bar from your scan in front of
+you. The same page then opens the finished score in Fermata.
+
+Built for songs for voice and piano and for solo piano, in print.
+
+## Install
+
+In Claude Code:
+
+```
+/plugin marketplace add fermata-music/fermata-skills
+/plugin install scan-to-score@fermata
+```
+
+Then ask: "transcribe this scan to MusicXML" with a PDF or page images.
+
+## What it puts on your machine
+
+Nothing until you first use it, and then, after telling you:
+
+- **homr 0.7.1** and the libraries it runs on, about 550 MB, in a folder
+  of its own (`~/.cache/scan-to-score`), fetched from PyPI.
+  homr is AGPL-3.0 software by its own authors; it is not part of this
+  plugin, and running it on your own machine asks nothing of you.
+- **uv**, a small program that fetches the Python homr needs, if you do
+  not have it, from its own releases, checked against their checksums.
+
+The reading itself runs through the `claude` command on your own Claude
+plan, one request for each system of the score.
+
+Your scan stays on your machine. The page with the questions is served
+on your machine only. Nothing is sent to us.
+
+## What is in the plugin
+
+- `skills/scan-to-score/`: the instructions Claude follows, the
+  scripts, and the `.fmn` compiler: its source (`compiler/`, Rust) and
+  builds for macOS (Intel and Apple silicon), Windows and Linux (`bin/`).
+
+## Licence
+
+Apache-2.0: see `LICENSE` and `NOTICE`. homr and uv are not part of this
+repository and keep their own licences. The name Fermata is not licensed
+with the code.
