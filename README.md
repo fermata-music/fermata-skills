@@ -38,11 +38,18 @@ Nothing until you first use it, and then, after telling you:
 - **uv**, a small program that fetches the Python homr needs, if you do
   not have it, from its own releases, checked against their checksums.
 
-The reading itself runs through the `claude` command on your own Claude
-plan, one request for each system of the score.
+The reading itself is done by Claude on your own plan, a subagent for
+each system of the score (or the `claude` command, one request a system).
 
-Your scan stays on your machine. The page with the questions is served
-on your machine only. Nothing is sent to us.
+Your scan and your score stay on your machine. The page that opens the
+review is served on your machine only, and hands the score to Fermata
+inside your browser, where it is kept in that browser's library; the
+music is not uploaded. Fermata is a website (app.fermatissimo.com) and
+counts its use as it does for every visitor, without names or music;
+when you finish a review it adds seven numbers to that: how many bars
+the piece has, how many were doubted and how many questions were asked,
+how many you answered and how many answers changed something, how many
+bars you flagged and how many were corrected.
 
 ## What is in the plugin
 

@@ -316,10 +316,12 @@ def read(a):
                            env=env, capture_output=True, text=True)
         out = (r.stdout + r.stderr).strip()
         if r.returncode == 3:
-            last = out.splitlines()[-1]
-            for line in out.splitlines():
-                if line.startswith(("ACCEPTED", "REFUSED", "ASK")):
-                    print(line)
+            # the reader's own lines, from its output alone: a warning on stderr is no request
+            said = [line for line in r.stdout.splitlines() if line.startswith(("ACCEPTED", "REFUSED", "ASK"))]
+            print("\n".join(said))
+            last = said[-1] if said else ""
+            if not last.startswith(("REFUSED", "ASK")) or (last.startswith("ASK") and ": " not in last):
+                sys.exit("the reader stopped without saying what it wants:\n" + out)
             if last.startswith("REFUSED"):
                 print(f"\nWrite the bars again as the request now says, then run this again:\n  {me}")
             else:
@@ -363,15 +365,23 @@ def finish(a):
     r = subprocess.run([env["FMN_COMPILER"], os.path.join(d, "score.fmn"), "--out", os.path.join(d, "score.musicxml")])
     if r.returncode != 0:
         sys.exit("score.fmn does not compile: mend the bar the compiler names, then finish again")
+    # only what `review` showed Claude is mended: something the person asked meanwhile is still owed
     pend = os.path.join(d, "work", "pending.json")
-    if os.path.exists(pend):
-        items = json.load(open(pend, encoding="utf-8"))
-        done = sum(1 for p in items if not p.get("resolved"))
-        for p in items:
-            p["resolved"] = True
-        json.dump(items, open(pend, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
-        if done:
-            print(f"{done} thing(s) the person asked are marked as mended; the page sends Fermata the new score.")
+    with pending_lock(d):
+        shown = set(read_shown(d))
+        if os.path.exists(pend):
+            items = json.load(open(pend, encoding="utf-8"))
+            done = [p for p in items if not p.get("resolved") and p.get("n") in shown]
+            for p in done:
+                p["resolved"] = True
+            if done:
+                with open(pend + ".tmp", "w", encoding="utf-8") as f:
+                    json.dump(items, f, ensure_ascii=False, indent=1)
+                os.replace(pend + ".tmp", pend)
+                print(f"{len(done)} thing(s) the person asked are marked as mended; the page sends Fermata the new score.")
+            left = [p for p in items if not p.get("resolved")]
+            if left:
+                print(f"{len(left)} more thing(s) were asked meanwhile: run `score.py review` to see them.")
     kept = os.path.join(d, "answers.json")
     if not a.answers and os.path.exists(kept):
         a.answers = kept
@@ -402,12 +412,49 @@ def review_stats(d):
     for q in qs:
         kinds[q["kind"]] = kinds.get(q["kind"], 0) + 1
     return {"bars": len(now), "questions": len(qs), "by_kind": kinds,
-            "doubted_bars": len({q["bar"] for q in qs if q["kind"] not in ("key", "bars")}),
+            "doubted_bars": len({q["bar"] for q in qs}),
             "answered": len(mine), "answers_not_as_read": sum(1 for a in mine if a.get("answer") != "reading"),
             "flagged_bars": len({p["bar"] for p in (json.load(open(os.path.join(d, "work", "pending.json"), encoding="utf-8"))
                                                     if os.path.exists(os.path.join(d, "work", "pending.json")) else [])
                                  if p.get("kind") == "flag"}),
             "corrected_bars": sum(1 for b in now if read.get(b) != now[b])}
+
+
+def read_shown(d):
+    try:
+        return json.load(open(os.path.join(d, "work", "shown.json"), encoding="utf-8"))
+    except (OSError, ValueError):
+        return []
+
+
+class pending_lock:
+    """pending.json is written by this program and by the page's server: one at a time
+    (a lock file made exclusively; one left by a program that died is taken after 10 s)."""
+
+    def __init__(self, d):
+        self.path = os.path.join(d, "work", "pending.lock")
+
+    def __enter__(self):
+        import time
+        os.makedirs(os.path.dirname(self.path), exist_ok=True)
+        for _ in range(200):
+            try:
+                os.close(os.open(self.path, os.O_CREAT | os.O_EXCL | os.O_WRONLY))
+                return self
+            except FileExistsError:
+                try:
+                    if time.time() - os.path.getmtime(self.path) > 10:
+                        os.remove(self.path)
+                except OSError:
+                    pass
+                time.sleep(0.05)
+        return self
+
+    def __exit__(self, *_):
+        try:
+            os.remove(self.path)
+        except OSError:
+            pass
 
 
 def page_state(d):
@@ -488,6 +535,14 @@ def review(a):
     if not os.path.exists(os.path.join(d, "score.musicxml")):
         sys.exit("no score yet: `score.py read` first")
     if page_state(d).get("state") == "done" and not page_alive(d):
+        if not owed(d) and not a.again:
+            # finished, and its page gone: said once more, not begun again (a new page would open a
+            # new tab on a person who is done, and a second copy of the piece in their library)
+            s = review_stats(d)
+            print(f"The review is finished ({s['questions']} questions, {s['answered']} answered; {s['corrected_bars']} "
+                  f"bars corrected since the first reading). The score: {os.path.join(d, 'score.musicxml')}\n"
+                  f"To review it again: `score.py review --again`.")
+            return
         set_page_state(d, state="review")
     piece_page(a, "review")
     n = len(json.load(open(os.path.join(d, "questions", "questions.json"), encoding="utf-8")))
@@ -499,6 +554,8 @@ def review(a):
         if todo:
             print(f"\nThe person asks {len(todo)} thing(s) of you. For each, look at the bar's crops (work/sNN-bBB-*.png, "
                   f"or the picture named), mend that bar in score.fmn, then run `score.py finish` and `score.py review` again:")
+            with open(os.path.join(d, "work", "shown.json"), "w", encoding="utf-8") as f:
+                json.dump(sorted(set(read_shown(d)) | {p.get("n") for p in todo}), f)
             for p in todo:
                 if p["kind"] == "flag":
                     print(f"- FLAG bar {p['bar']}{' ' + p['part'] if p.get('part') else ''}: the person says: {p.get('note') or '(no note: look at the bar)'}")
@@ -524,6 +581,7 @@ def review(a):
 
 def view(a):
     """The piece's page, for a score with nothing to review: its button opens Fermata on the score."""
+    a.again = True
     review(a)
 
 
@@ -561,6 +619,7 @@ def main():
         p.add_argument("--wait", type=int, default=1800 if name == "review" else 900,
                        help="seconds to wait for the person (the page itself stays up longer)")
         p.add_argument("--no-browser", action="store_true", help="print the address, open nothing")
+        p.add_argument("--again", action="store_true", help="open a finished review's page again")
     p = sub.add_parser("finish")
     p.add_argument("dir")
     p.add_argument("--answers")

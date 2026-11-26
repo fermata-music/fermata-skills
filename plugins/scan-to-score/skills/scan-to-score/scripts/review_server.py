@@ -125,7 +125,15 @@ def compile_score(d):
     return None
 
 
+APPLYING = threading.Lock()
+
+
 def apply_answer(d, q, key):
+    with APPLYING:
+        return _apply_answer(d, q, key)
+
+
+def _apply_answer(d, q, key):
     """An answer written into score.fmn where it can write itself: "applied", "as read" (nothing to
     do), or "claude" (it needs a reader: no rewrite for this option, or the bar is no longer one this
     question knows, or the rewrite does not compile here)."""
@@ -136,8 +144,6 @@ def apply_answer(d, q, key):
     texts = {o["key"]: o["patch"]["fmn"] for o in q["options"] if o.get("patch")}
     if read is not None:
         texts["reading"] = read
-    if key not in texts:
-        return "as read" if key == "reading" else "claude"
     path = os.path.join(d, "score.fmn")
     whole = open(path, encoding="utf-8").read()
     chunks = split_bars(whole)
@@ -145,16 +151,24 @@ def apply_answer(d, q, key):
     if at is None:
         return "claude"
     now = chunks[at]
+    if key not in texts:
+        # "as read" with no first reading of the bar to go back to: nothing to do unless an
+        # earlier answer's rewrite stands in the bar, which a reader then has to take out
+        rewritten = key == "reading" and now.strip() in {t.strip() for t in texts.values()}
+        return "as read" if key == "reading" and not rewritten else "claude"
     if now.strip() == texts[key].strip():
         return "as read" if key == "reading" else "applied"
     if now.strip() not in {t.strip() for t in texts.values()}:
         return "claude"  # the bar was changed by something else: a person's eye is wanted
     chunks[at] = texts[key].strip() + now[len(now.rstrip()):]
+    wrote = "".join(chunks)
     with open(path, "w", encoding="utf-8") as f:
-        f.write("".join(chunks))
+        f.write(wrote)
     if compile_score(d):
-        with open(path, "w", encoding="utf-8") as f:
-            f.write(whole)
+        # put back, unless someone else has written the file while it compiled
+        if open(path, encoding="utf-8").read() == wrote:
+            with open(path, "w", encoding="utf-8") as f:
+                f.write(whole)
         return "claude"
     return "applied"
 
@@ -163,14 +177,53 @@ def pending(d):
     return read_json(os.path.join(d, "work", "pending.json"), [])
 
 
+class pending_lock:
+    """pending.json is written here and by `score.py finish`: one at a time (a lock file made
+    exclusively; one left by a program that died is taken after 10 s)."""
+
+    def __init__(self, d):
+        self.path = os.path.join(d, "work", "pending.lock")
+
+    def __enter__(self):
+        os.makedirs(os.path.dirname(self.path), exist_ok=True)
+        for _ in range(200):
+            try:
+                os.close(os.open(self.path, os.O_CREAT | os.O_EXCL | os.O_WRONLY))
+                return self
+            except FileExistsError:
+                try:
+                    if time.time() - os.path.getmtime(self.path) > 10:
+                        os.remove(self.path)
+                except OSError:
+                    pass
+                time.sleep(0.05)
+        return self
+
+    def __exit__(self, *_):
+        try:
+            os.remove(self.path)
+        except OSError:
+            pass
+
+
 def add_pending(d, item):
+    with pending_lock(d):
+        _add_pending(d, item)
+
+
+def drop_pending(d, qid):
+    with pending_lock(d):
+        _drop_pending(d, qid)
+
+
+def _add_pending(d, item):
     items = [p for p in pending(d) if not (item.get("id") and p.get("id") == item["id"] and not p.get("resolved"))]
     item.update(n=1 + max([p.get("n", 0) for p in items] or [0]), resolved=False,
                 at=time.strftime("%Y-%m-%dT%H:%M:%S"))
     write_json(os.path.join(d, "work", "pending.json"), items + [item])
 
 
-def drop_pending(d, qid):
+def _drop_pending(d, qid):
     items = pending(d)
     kept = [p for p in items if not (p.get("id") == qid and not p.get("resolved"))]
     if len(kept) != len(items):
@@ -272,7 +325,7 @@ function showBridge() {
   main.replaceChildren(el(`<div class="centre"><h1>${esc(TITLE)}</h1>
     <p>Your transcription is ready to check. Fermata shows the score, plays it, and puts each question on the bar it is about, with your scan beside it.</p>
     <p><button id="go">Open in Fermata</button></p>
-    <p id="say" class="quiet-text">The score opens in a new tab and is kept in that browser's library. It stays on this machine; nothing is uploaded.</p>
+    <p id="say" class="quiet-text">The score opens in a new tab and is kept in that browser's library. The music stays on this machine and is not uploaded; when the review ends Fermata counts its bars and questions, numbers only.</p>
     <p id="status" class="dot"></p>
     ${fileBox()}
     <p class="quiet-text"><a class="link" href="#" id="here">Answer the questions on this page instead</a></p></div>`));
@@ -443,7 +496,7 @@ def main():
             what = self.mine()
             if what is None:
                 return self.answer(404)
-            size = int(self.headers.get("Content-Length") or 0)
+            size = max(0, int(self.headers.get("Content-Length") or 0))
             if size > 1_000_000:
                 return self.answer(413)
             try:
@@ -515,7 +568,9 @@ def main():
         state = read_state(d)
         if state.get("pid") != os.getpid():
             break  # another page has taken the piece over
-        if state.get("state") == "done":
+        if state.get("state") == "done" and not any(not p.get("resolved") for p in pending(d)):
+            # finished with nothing owed. With something owed the page stays, so that the score
+            # Claude mends still reaches Fermata
             time.sleep(4)  # the page's last requests
             break
         if time.time() - last[0] > a.wait:

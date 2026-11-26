@@ -791,6 +791,13 @@ def main():
                 f.write(bars_text)
             with open(error_file, "w") as f:
                 f.write(error)
+            if a.via == "agent":
+                # the last refusal: said like the others, and the answer and the count go, so
+                # that running again asks for this system afresh and not for this answer again
+                for f in (answer_file, tries_file):
+                    if os.path.exists(f):
+                        os.remove(f)
+                print(f"REFUSED system {n}: for the last time", flush=True)
             print(f"system {n}: refused; its reading is in {refused_file}, the refusal in {error_file}. "
                   f"Correct the reading, save it as {keep} and delete the .error to take it, "
                   f"or run again to read it afresh. ${total:.2f} this run.")

@@ -172,7 +172,8 @@ only on a press, so they must press it. Fermata (a free score player)
 opens with the score already in it: it plays, each question sits on the
 bar it is about with their scan beside it, and they can mark any other
 bar as wrong and say why. The score and the scan go from this machine to
-Fermata's tab inside the browser; nothing is uploaded. Ask them to keep
+Fermata's tab inside the browser; the music is not uploaded (at the end
+Fermata counts the review: bars, questions, corrections, numbers only). Ask them to keep
 the first page open: it connects Fermata to you.
 
 Most answers work themselves into the score at once, with nothing for
