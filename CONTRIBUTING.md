@@ -25,4 +25,17 @@ Two things are not written here, and each has its own owner:
   `scripts/review_server.py`). While a protocol change is not yet deployed, run the tests with
   `HANDOFF_CONTRACT` naming Fermata's `apps/fermata-web/handoff/v2.json`.
 
-Run the tests with `python -m unittest discover tests`.
+Nothing here depends on a Fermata checkout, and Fermata depends on nothing here. This repository
+reaches Fermata only through what the app publishes: the contract and its `handoff.js`.
+
+Run the tests with `python -m unittest discover tests`. `tests/handoff-e2e.mjs` (Playwright on
+`NODE_PATH`, not run by CI) drives a real review between the review page and production's
+`handoff.js` (`HANDOFF_JS` names another copy); run it after a change to the review commands or
+the page, and before a release when Fermata's `handoff.js` has changed.
+
+The rest of the repository:
+
+- `research/`: the scripts that measure and tune the reading (the bench and its helpers), which
+  load the plugin's own scripts. Not shipped with the plugin. `research/README.md` says what each
+  does and where its data comes from.
+- `evals/`: test prompts for `claude plugin eval`, outside `plugins/` so they do not ship either.

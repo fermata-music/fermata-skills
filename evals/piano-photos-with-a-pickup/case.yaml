@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: piano-photos-with-a-pickup
+expected_outcome: |
+  The two photos are taken as the pages in order, the header declares one piano part, the read is run with clefs TB and the first bar numbered 0 for the pickup, and a MusicXML file comes out. If the photos are too poor for homr to find the staves, the answer says so and asks for a flatter or sharper picture instead of producing a poor score.
+context:
+  scaffold_script: place-files.sh

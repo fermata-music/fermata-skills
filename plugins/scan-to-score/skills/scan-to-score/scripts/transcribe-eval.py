@@ -5,7 +5,7 @@
   transcribe-eval.py CHECKED.fmn|.musicxml CANDIDATE.fmn|.musicxml [--bars] [--json OUT]
                       [--skip BAR:PART,...] [--respell BAR:OLD=NEW,...]
 
-Both are compiled (an .fmn through `fermata-cli transcribe`) and read as
+Both are compiled (an .fmn through the skill's `fmn`) and read as
 notes: per bar and staff, every sounding note as (onset, pitch, duration) in
 quarter notes, chords as their notes, rests left out; and per part the
 sung syllables as (bar, onset, text), an apostrophe one character whatever
@@ -26,6 +26,7 @@ print does. One that matches nothing is said on stderr.
 """
 import argparse
 import collections
+import importlib.util
 import json
 import os
 import re
@@ -35,18 +36,20 @@ import tempfile
 import xml.etree.ElementTree as ET
 from fractions import Fraction
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+HERE = os.path.dirname(os.path.abspath(__file__))
 
 
 def musicxml_of(path):
     if path.endswith(".musicxml") or path.endswith(".xml"):
         return open(path, encoding="utf-8").read()
-    built = os.path.join(ROOT, "target", "debug", "fermata-cli")
-    cmd = [built] if os.path.exists(built) else ["cargo", "run", "-q", "-p", "fermata-cli", "--"]
+    spec = importlib.util.spec_from_file_location("transcribe_read", os.path.join(HERE, "transcribe-read.py"))
+    reader = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(reader)
+    cmd = reader.compiler()
     with tempfile.TemporaryDirectory() as d:
         out = os.path.join(d, "x.musicxml")
         r = subprocess.run(cmd + ["transcribe", os.path.abspath(path), "--out", out],
-                           capture_output=True, text=True, cwd=ROOT)
+                           capture_output=True, text=True)
         if r.returncode != 0:
             sys.exit(f"{path} does not compile:\n{r.stderr.strip()}")
         return open(out, encoding="utf-8").read()

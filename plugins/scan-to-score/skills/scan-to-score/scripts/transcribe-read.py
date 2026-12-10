@@ -13,7 +13,7 @@ tempo, no bars. For each system the script sends one request holding only the
 format's reference, the header, the bar before the system (for ties, slurs and
 words running on) and that system's crops, so every request is a few thousand
 tokens however long the piece; the format's reference is cached across the
-systems. Each answer is compiled with `fermata-cli transcribe` straight away;
+systems. Each answer is compiled with the skill's `fmn` straight away;
 an answer the compiler refuses goes back with the compiler's words, up to
 --retries times (default 1); a tie an earlier system left open onto a
 note this one does not start with is taken away from the earlier bar. Each
@@ -57,6 +57,7 @@ Needs `pip install anthropic==2.6.0`.
 """
 import argparse
 import base64
+import importlib.util
 import json
 import os
 import re
@@ -66,7 +67,8 @@ import sys
 import tempfile
 import time
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+HERE = os.path.dirname(os.path.abspath(__file__))
+SKILL = os.path.dirname(HERE)
 
 # $ per million tokens: input, output, cache read, cache write (5 min).
 # From the claude-api reference of 2026-11-03; check the pricing page when they change.
@@ -98,22 +100,24 @@ Rules:
 
 
 def format_reference():
-    """The format's reference, from docs/transcribing.md, so the prompt and
-    the documentation are one text."""
-    # FMN_FORMAT: the reference as a file of its own, where the repository is not at hand (the skill)
-    text = open(os.environ.get("FMN_FORMAT") or os.path.join(ROOT, "docs", "transcribing.md"), encoding="utf-8").read()
+    """The format's reference (copyist's spec, pinned with the compiler: references/format.md), so the
+    prompt and the documentation are one text. FMN_FORMAT names another copy."""
+    text = open(os.environ.get("FMN_FORMAT") or os.path.join(SKILL, "references", "format.md"), encoding="utf-8").read()
     start = text.index("## The format")
     return text[start:]
 
 
 def compiler():
-    # FMN_COMPILER: the compiler alone (the skill's `fmn`), which takes the same arguments
+    """The .fmn compiler: FMN_COMPILER, else the one score.py finds (the skill's pinned `fmn`)."""
     if os.environ.get("FMN_COMPILER"):
         return [os.environ["FMN_COMPILER"]]
-    built = os.path.join(ROOT, "target", "debug", "fermata-cli")
-    if os.path.exists(built):
-        return [built]
-    return ["cargo", "run", "-q", "-p", "fermata-cli", "--"]
+    spec = importlib.util.spec_from_file_location("scan_to_score", os.path.join(HERE, "score.py"))
+    score = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(score)
+    found = score.compiler()
+    if not found:
+        sys.exit("no .fmn compiler: run `score.py check --install`, or set FMN_COMPILER")
+    return [found]
 
 
 def compile_text(text):
@@ -123,7 +127,7 @@ def compile_text(text):
         with open(src, "w", encoding="utf-8") as f:
             f.write(text)
         r = subprocess.run(compiler() + ["transcribe", src, "--out", os.path.join(d, "t.musicxml")],
-                           capture_output=True, text=True, cwd=ROOT if os.path.isdir(ROOT) else None)
+                           capture_output=True, text=True)
         if r.returncode == 0:
             return None
         err = (r.stderr or r.stdout).strip().splitlines()

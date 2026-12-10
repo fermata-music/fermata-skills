@@ -1,0 +1,214 @@
+{
+ "about": "Answer keys for the transcription pipeline (docs/transcribing.md, \"The bench\"): public-domain scans of songs for voice and piano, each with a checked transcription. The keys are the OpenScore Lieder Corpus's (CC0, the When in Rome repository at the commit corpus_commit, path corpus) except Voi che sapete's and Gray's, which are in this repository. pages are the scan's PDF pages holding the song; blank_below blanks a page below that share of its height (where the next song starts); from and to name the song's first and last system as page:system where others share its pages; drop_verses leaves out of the key the lyric lines that are a translation, not a verse (a reading writes every verse in the voice's language and no translation); clefs overrides the key's starting clefs where the print has another (pitches are unchanged). key_differs names units (BAR:PART) left out of the scoring with the reason: where the key was checked against the scan and is not what is printed, or the print reads two ways; print_words (BAR:key's word=the print's) respells a word the key modernises.",
+ "corpus_commit": "1c61fe41b8c2910296d7d2bcbf6476c7c1f2fe35",
+ "songs": [
+  {
+   "name": "mozart-voi-che-sapete",
+   "imslp": 846696,
+   "pages": [
+    111,
+    112,
+    113,
+    114
+   ],
+   "lang": "ita",
+   "key": "fixtures/transcribed/mozart-voi-che-sapete/score.musicxml",
+   "header": "fixtures/private/sources/mozart-voi-che-sapete/header.fmn",
+   "note": "the scan's pages with what comes before and after the aria blanked (aria.pdf, made by hand); its key is ours, checked against the scan bar by bar",
+   "pdf": "fixtures/private/sources/mozart-voi-che-sapete/omr/aria.pdf"
+  },
+  {
+   "name": "mayer-du-bist-wie-eine-blume",
+   "imslp": 133722,
+   "pages": [
+    2,
+    3
+   ],
+   "lang": "deu",
+   "key": "fixtures/choral/mayer-du-bist-wie-eine-blume-solo.mxl",
+   "print_words": [
+    "10:mut=muth",
+    "14:mut=muth",
+    "21:das=dass"
+   ]
+  },
+  {
+   "name": "gray-sleep-on",
+   "imslp": 676491,
+   "pages": [
+    3,
+    4,
+    5
+   ],
+   "lang": "eng",
+   "key": "fixtures/choral/gray-sleep-on-cutaway-solo.mxl",
+   "drop_parts": [
+    "P1"
+   ],
+   "note": "the key's P2 is a one-bar cutaway the print sets as a small staff"
+  },
+  {
+   "name": "paradis-auferstehungsmorgen",
+   "imslp": 256073,
+   "pages": [
+    18,
+    19
+   ],
+   "lang": "deu",
+   "corpus": "Paradis,_Maria_Theresia_von/12_Lieder,_1786/07_Der_Auferstehungsmorgen",
+   "clefs": {
+    "V.1": "soprano",
+    "P.1": "soprano"
+   },
+   "note": "1786, oblong, the voice and the piano's right hand in soprano clef, the other verses as a poem under the music; Audiveris cannot lay it out"
+  },
+  {
+   "name": "schumann-dein-angesicht",
+   "imslp": 271937,
+   "pages": [
+    3,
+    4
+   ],
+   "lang": "deu",
+   "corpus": "Schumann,_Robert/5_Lieder_und_Gesänge,_Op.127/2_Dein_Angesicht",
+   "blank_below": {
+    "4": 0.464
+   },
+   "print_words": [
+    "11:rot=roth"
+   ],
+   "key_differs": {
+    "5:P2": "the third sixteenth's low note sits on the ledger line (C4) in the print as four readings have it; the key has B flat 3"
+   }
+  },
+  {
+   "name": "schubert-staendchen",
+   "imslp": 60828,
+   "pages": [
+    15,
+    16,
+    17
+   ],
+   "lang": "deu",
+   "corpus": "Schubert,_Franz/Schwanengesang,_D.957/04_Ständchen"
+  },
+  {
+   "name": "wolf-unfall",
+   "imslp": 23172,
+   "pages": [
+    55,
+    56,
+    57
+   ],
+   "lang": "deu",
+   "corpus": "Wolf,_Hugo/Eichendorff-Lieder/15_Unfall",
+   "note": "German with Bernhoff's English translation printed under it, which the key holds as verse 2 and a reading leaves out",
+   "drop_verses": [
+    "2"
+   ],
+   "key_differs": {
+    "21:P1": "the last note is printed G5 with no flat; the key has G flat 5"
+   }
+  },
+  {
+   "name": "chausson-serenade-italienne",
+   "imslp": 16897,
+   "pages": [
+    13,
+    14,
+    15,
+    16
+   ],
+   "lang": "fra",
+   "corpus": "Chausson,_Ernest/7_Mélodies,_Op.2/5_Sérénade_italienne",
+   "key_differs": {
+    "29:P2": "the first beat is printed as three sixteenths under one beam, which reads two ways"
+   }
+  },
+  {
+   "name": "chaminade-bleus",
+   "imslp": 154301,
+   "pages": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "lang": "fra",
+   "corpus": "Chaminade,_Cécile/_/Bleus"
+  },
+  {
+   "name": "faure-barcarolle",
+   "imslp": 24051,
+   "pages": [
+    1,
+    2,
+    3
+   ],
+   "lang": "fra",
+   "corpus": "Fauré,_Gabriel/3_Songs,_Op.7/3_Barcarolle"
+  },
+  {
+   "name": "burleigh-go-down-moses",
+   "imslp": 282760,
+   "pages": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "lang": "eng",
+   "corpus": "Burleigh,_Harry_Thacker/_/Go_down,_Moses"
+  },
+  {
+   "name": "white-swallows",
+   "imslp": 629930,
+   "pages": [
+    3,
+    4,
+    5
+   ],
+   "lang": "eng",
+   "corpus": "White,_Maude_Valérie/3_Little_Songs/1_When_the_Swallows_Homeward_Fly"
+  },
+  {
+   "name": "brahms-liebesklage",
+   "imslp": 81907,
+   "pages": [
+    5,
+    6
+   ],
+   "lang": "deu",
+   "corpus": "Brahms,_Johannes/7_Lieder,_Op.48/3_Liebesklage_des_Mädchens"
+  },
+  {
+   "name": "lang-wanderer",
+   "imslp": 616476,
+   "pages": [
+    4,
+    5
+   ],
+   "lang": "deu",
+   "corpus": "Lang,_Josephine/6_Lieder,_Op.13/2_Der_Wanderer_an_die_Quellen"
+  },
+  {
+   "name": "hensel-bitte",
+   "imslp": 558449,
+   "pages": [
+    12
+   ],
+   "lang": "deu",
+   "corpus": "Hensel,_Fanny_(Mendelssohn)/6_Lieder,_Op.7/5_Bitte"
+  },
+  {
+   "name": "kralik-maigloeckchen",
+   "imslp": 621212,
+   "pages": [
+    2,
+    3
+   ],
+   "lang": "deu",
+   "corpus": "Kralik,_Mathilde/Blumenlieder/1_Maiglöckchen"
+  }
+ ]
+}

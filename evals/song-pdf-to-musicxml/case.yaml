@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: song-pdf-to-musicxml
+expected_outcome: |
+  The pages are read by homr, a header is written from the first page, every system is read, and a MusicXML file is produced that the compiler accepted. The person is told how many questions there are and where the question page is, and is not asked to proof the whole score bar by bar.
+context:
+  scaffold_script: place-files.sh
