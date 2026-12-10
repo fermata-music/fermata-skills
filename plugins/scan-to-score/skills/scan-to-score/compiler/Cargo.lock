@@ -9,8 +9,31 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "2cb931c189b85683d69a5cfad41d4d418671e1ac413dd209f3f2fc31e3cfd902"
 
 [[package]]
+name = "fm-score"
+version = "0.1.0"
+source = "git+https://github.com/fermata-music/copyist?rev=6542e8c96332e163631cf4304286e11d52a53d8d#6542e8c96332e163631cf4304286e11d52a53d8d"
+dependencies = [
+ "roxmltree",
+]
+
+[[package]]
+name = "fm-transcribe"
+version = "0.1.0"
+source = "git+https://github.com/fermata-music/copyist?rev=6542e8c96332e163631cf4304286e11d52a53d8d#6542e8c96332e163631cf4304286e11d52a53d8d"
+dependencies = [
+ "anyhow",
+ "fm-score",
+]
+
+[[package]]
 name = "fmn"
 version = "0.1.0"
 dependencies = [
- "anyhow",
+ "fm-transcribe",
 ]
+
+[[package]]
+name = "roxmltree"
+version = "0.20.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "6c20b6793b5c2fa6553b250154b78d6d0db37e72700ae35fad9387a46f487c97"

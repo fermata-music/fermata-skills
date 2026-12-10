@@ -16,6 +16,15 @@ you. The same page then opens the finished score in Fermata.
 
 Built for songs for voice and piano and for solo piano, in print.
 
+**How well it reads:** about 99% of the notes right before you answer
+anything, on songs it had never seen; the corpus, the numbers and what
+has not been measured are in [QUALITY.md](QUALITY.md).
+
+**Public-domain music only.** Claude may not be used to transcribe
+music still under copyright, and declines to. Use it on public-domain
+editions (in the US, published before 1931) or music you hold the
+rights to: see [QUALITY.md](QUALITY.md#copyright-public-domain-music-only).
+
 ## Install
 
 In Claude Code:

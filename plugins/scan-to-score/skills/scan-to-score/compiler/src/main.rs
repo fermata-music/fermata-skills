@@ -1,9 +1,6 @@
 //! `fmn SCORE.fmn [--out SCORE.musicxml] [--check]`: compiles a hand
 //! transcription to MusicXML, or says in one line which bar it refuses and why.
 #![forbid(unsafe_code)]
-#![allow(dead_code)]
-
-mod transcribe;
 
 use std::path::PathBuf;
 use std::process::ExitCode;
@@ -32,7 +29,7 @@ fn main() -> ExitCode {
             return ExitCode::FAILURE;
         }
     };
-    match transcribe::compile(&text) {
+    match fm_transcribe::compile(&text) {
         Ok(c) => {
             for w in &c.warnings {
                 eprintln!("warning: {w}");

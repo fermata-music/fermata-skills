@@ -34,11 +34,10 @@ scans at about 300 dpi or clean phone photos taken flat.
 
 Say so and stop, rather than produce something poor, when the music is:
 handwritten; for more than a voice and a piano (choir, chamber, orchestra);
-guitar tablature or a lead sheet of chord symbols; or needs what the
-format cannot write yet: first and second endings, D.C./D.S./coda jumps,
-cross-staff notes, tremolos, pedal marks, ottavas, chord symbols, nested
-tuplets. A piece with a few such marks can still be transcribed without
-them: tell the person which marks were left out.
+or guitar tablature. The format writes endings, D.C./D.S./coda jumps,
+cross-staff notes, tremolos, pedal marks, ottavas, chord symbols, figured
+bass and nested tuplets (`references/format.md`); a mark it does not write
+can be left out: tell the person which marks were.
 
 Only transcribe music the person has the right to copy. Public-domain
 editions are the ordinary case.
