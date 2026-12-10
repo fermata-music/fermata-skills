@@ -122,7 +122,8 @@ def venv_bin(name):
 
 
 def compiler(build=False):
-    """The .fmn compiler: the one shipped for this machine, one built before, or built now from compiler/."""
+    """The .fmn compiler: the one shipped for this machine, one built before, or (build) built now
+    from copyist's source at the release the skill pins (bin/COPYIST_VERSION), with cargo."""
     exe = ".exe" if os.name == "nt" else ""
     tag = "-".join(machine())
     for path in (os.environ.get("FMN_COMPILER"), os.path.join(SKILL, "bin", f"fmn-{tag}{exe}"), os.path.join(HOME, "fmn" + exe)):
@@ -138,11 +139,12 @@ def compiler(build=False):
         return None
     if not shutil.which("cargo"):
         return None
-    src = os.path.join(HOME, "compiler")
-    shutil.rmtree(src, ignore_errors=True)
-    shutil.copytree(os.path.join(SKILL, "compiler"), src, ignore=shutil.ignore_patterns("target"))
-    r = subprocess.run(["cargo", "build", "--release"], cwd=src, capture_output=True, text=True)
-    built = os.path.join(src, "target", "release", "fmn" + exe)
+    with open(os.path.join(SKILL, "bin", "COPYIST_VERSION"), encoding="utf-8") as f:
+        version = f.read().strip()
+    root = os.path.join(HOME, "fmn-build")
+    r = subprocess.run(["cargo", "install", "--locked", "--git", "https://github.com/fermata-music/copyist",
+                        "--tag", version, "--root", root, "fmn"], capture_output=True, text=True)
+    built = os.path.join(root, "bin", "fmn" + exe)
     if r.returncode != 0 or not os.path.exists(built):
         print(r.stderr[-1500:], file=sys.stderr)
         return None

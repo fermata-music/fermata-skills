@@ -1,0 +1,26 @@
+# Contributing
+
+This repository is where scan-to-score is written: the skill (`SKILL.md`), its scripts, the
+README, QUALITY.md and NOTICE are edited, reviewed and tagged here. Nothing here is generated from
+another repository any more (until 2026-12 it was rebuilt from Fermata; Fermata's
+`docs/skill-boundary.md` says why that stopped).
+
+Two things are not written here, and each has its own owner:
+
+- **The `.fmn` compiler and the format it reads** are copyist's
+  (https://github.com/fermata-music/copyist): `bin/fmn-*` and `references/format.md` come from the
+  copyist release named in `bin/COPYIST_VERSION`. To move to a new release:
+
+  ```
+  python scripts/pin_copyist.py pin vX.Y.Z
+  ```
+
+  It downloads the release's builds and spec, checks each against the release's `SHA256SUMS`, and
+  writes them with `bin/SHA256SUMS`. A change to the language is a copyist pull request and
+  release, never an edit here. CI checks that what is committed is the pinned release's.
+- **The handoff protocol** the review page speaks to Fermata is Fermata's (`docs/handoff.md`
+  there). `tests/handoff-v2.json` is a copy of Fermata's `fixtures/handoff/v2.json`; the tests
+  hold the review page to it. A change to the protocol is a pair of pull requests, one here and
+  one in Fermata, changing both copies.
+
+Run the tests with `python -m unittest discover tests`.

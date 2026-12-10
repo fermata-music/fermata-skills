@@ -61,9 +61,10 @@ folder of its own (`~/.cache/scan-to-score`), and nothing else on
 their machine changes. It is installed by `uv`, a small program that
 brings the Python homr needs; if `uv` is not on the machine the command
 fetches it into the same folder, checked against its release's checksum.
-The compiler ships built for macOS, Windows and Linux; on any other
-machine it is built from the source in `compiler/`, which needs Rust
-(rustup.rs).
+The compiler ships built for macOS, Windows and Linux (copyist's release
+named in `bin/COPYIST_VERSION`, checked against its `SHA256SUMS`); on any
+other machine `--install` builds that release from copyist's source with
+cargo, which needs Rust (rustup.rs).
 
 If the machine has no `python3` to run `score.py` with at all (common on
 Windows), install `uv` first (https://docs.astral.sh/uv/, one command)

@@ -1,0 +1,29 @@
+# What every pull request and push to main is held to: the compiler and the format's spec are the
+# pinned copyist release's, byte for byte, and the review page keeps to Fermata's handoff contract.
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python scripts/pin_copyist.py check
+      - name: the shipped Linux build runs and is the pinned release
+        run: |
+          bin=plugins/scan-to-score/skills/scan-to-score/bin
+          chmod +x "$bin/fmn-linux-x86_64"
+          "$bin/fmn-linux-x86_64" --version
+          test "$("$bin/fmn-linux-x86_64" --version)" = "fmn $(sed 's/^v//' "$bin/COPYIST_VERSION")"
+      - run: python -m unittest discover -v tests

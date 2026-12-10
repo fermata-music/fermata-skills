@@ -63,11 +63,16 @@ bars you flagged and how many were corrected.
 ## What is in the plugin
 
 - `skills/scan-to-score/`: the instructions Claude follows, the
-  scripts, and the `.fmn` compiler: its source (`compiler/`, Rust) and
-  builds for macOS (Intel and Apple silicon), Windows and Linux (`bin/`).
+  scripts, and the `.fmn` compiler, `fmn`, built for macOS (Intel and
+  Apple silicon), Windows and Linux (`bin/`). The compiler and the
+  format it reads (`references/format.md`) are
+  [copyist](https://github.com/fermata-music/copyist)'s, from the
+  release named in `bin/COPYIST_VERSION` and checked against its
+  `SHA256SUMS` (`scripts/pin_copyist.py`).
 
 ## Licence
 
-Apache-2.0: see `LICENSE` and `NOTICE`. homr and uv are not part of this
-repository and keep their own licences. The name Fermata is not licensed
+Apache-2.0: see `LICENSE` and `NOTICE`. The `fmn` builds are copyist's,
+under MIT OR Apache-2.0. homr and uv are not part of this repository and
+keep their own licences. The name Fermata is not licensed
 with the code.

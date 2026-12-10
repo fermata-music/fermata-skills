@@ -1,0 +1,48 @@
+{
+  "about": "The fermata-handoff protocol, version 2 (docs/handoff.md): the limits the app holds a message to, and one message it must accept whole. Fermata owns it; fermata-skills keeps a copy (tests/handoff-v2.json) and its tests hold the review page to it. Change both copies together.",
+  "protocol": "fermata-handoff",
+  "version": 2,
+  "review": 2,
+  "origin": "^http://(127\\.0\\.0\\.1|localhost|\\[::1\\]):\\d{1,5}$",
+  "name": "^[A-Za-z0-9][A-Za-z0-9 ._()'-]{0,119}\\.(musicxml|xml|mxl)$",
+  "max_bytes": 20971520,
+  "max_questions": 400,
+  "max_pages": 80,
+  "max_page_bytes": 8388608,
+  "question_id": "^[A-Za-z0-9._-]{1,80}$",
+  "max_options": 6,
+  "max_bands": 8,
+  "text": { "title": 200, "kind": 20, "bar": 8, "part": 8, "ask": 600, "why": 400, "option_key": 20, "option_label": 120, "answer": 20, "note": 500 },
+  "app_to_page": ["fermata-handoff-ready", "fermata-handoff-done", "fermata-handoff-refused", "fermata-review"],
+  "page_to_app": ["fermata-handoff", "fermata-review-score", "fermata-review-status"],
+  "review_kinds": ["answer", "flag", "finished"],
+  "example": {
+    "type": "fermata-handoff",
+    "version": 2,
+    "name": "An die Musik (D 547).musicxml",
+    "bytes_base64": "PHNjb3JlLXBhcnR3aXNlLz4=",
+    "review": {
+      "version": 2,
+      "title": "An die Musik",
+      "questions": [
+        {
+          "id": "q-24-grace", "kind": "grace", "bar": "24", "part": "P1", "system": 4,
+          "ask": "Is the small note before the downbeat a grace note?", "why": "homr reads a grace note; Claude reads a sixteenth.",
+          "image": "q-24-grace.png",
+          "options": [
+            { "key": "reading", "label": "As read: a sixteenth", "applies_itself": true },
+            { "key": "grace", "label": "A grace note", "applies_itself": true },
+            { "key": "other", "label": "Something else", "applies_itself": false }
+          ],
+          "bands": [{ "y": 812, "half": 21.5, "colour": "red" }]
+        }
+      ],
+      "scan": {
+        "pages": [{ "n": 1, "w": 1700, "h": 2200, "bytes_base64": "/9j/2wBDAP8=" }],
+        "systems": [{ "system": 4, "page": 1, "first": 22, "last": 26, "sure": true, "x0": 80, "x1": 1650, "y0": 700, "y1": 980 }],
+        "bars": { "24": { "system": 4, "x0": 700, "x1": 980 } }
+      },
+      "answers": {}
+    }
+  }
+}
