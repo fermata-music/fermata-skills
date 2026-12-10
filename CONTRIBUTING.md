@@ -19,8 +19,10 @@ Two things are not written here, and each has its own owner:
   writes them with `bin/SHA256SUMS`. A change to the language is a copyist pull request and
   release, never an edit here. CI checks that what is committed is the pinned release's.
 - **The handoff protocol** the review page speaks to Fermata is Fermata's (`docs/handoff.md`
-  there). `tests/handoff-v2.json` is a copy of Fermata's `fixtures/handoff/v2.json`; the tests
-  hold the review page to it. A change to the protocol is a pair of pull requests, one here and
-  one in Fermata, changing both copies.
+  there). Its contract is published with the app, https://app.fermatissimo.com/handoff/v2.json,
+  and is not copied here: the tests read it from there, and at run time the page fits what it
+  sends to the limits the app states in its `ready` message (`fitHandoff` in
+  `scripts/review_server.py`). While a protocol change is not yet deployed, run the tests with
+  `HANDOFF_CONTRACT` naming Fermata's `apps/fermata-web/handoff/v2.json`.
 
 Run the tests with `python -m unittest discover tests`.

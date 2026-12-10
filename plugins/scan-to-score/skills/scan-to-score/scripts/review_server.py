@@ -308,7 +308,7 @@ const APP = __APP__, ORIGIN = new URL(APP).origin, NAME = __NAME__, PATH = __PAT
 const main = document.getElementById("main"), el = (h) => { const d = document.createElement("div"); d.innerHTML = h; return d; };
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const post = async (what, body) => (await fetch(what, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body || {}) })).json().catch(() => ({}));
-let tab = null, sent = false, linked = false, rev = null, mode = "bridge", last = {};
+let tab = null, sent = false, linked = false, settled = false, rev = null, mode = "bridge", last = {};
 
 function fileBox() {
   return `<div class="file"><b>${esc(NAME)}</b><div class="quiet-text"><code>${esc(PATH)}</code></div>
@@ -332,36 +332,69 @@ function showBridge() {
   wireFile();
   document.getElementById("here").onclick = (e) => { e.preventDefault(); mode = "here"; showQuestions(); };
   document.getElementById("go").onclick = () => {
-    sent = false; linked = false;
+    sent = false; linked = false; settled = false;
     tab = window.open(APP + "#open=handoff");
     if (!tab) { say("The browser blocked the new tab. Allow pop-ups for this page and press again."); return; }
     document.getElementById("go").disabled = true;
     say("Waiting for Fermata to load…");
-    setTimeout(() => { if (!linked) { say("Fermata did not take the review. You can answer the questions on this page instead, or drop the file on Fermata yourself."); document.getElementById("go").disabled = false; } }, 30000);
+    setTimeout(() => { if (!linked && !settled) { say("Fermata did not take the review. You can answer the questions on this page instead, or drop the file on Fermata yourself."); document.getElementById("go").disabled = false; } }, 30000);
   };
 }
 const say = (t) => { const s = document.getElementById("say"); if (s) s.textContent = t; };
 const status = (t, cls) => { const s = document.getElementById("status"); if (s) { s.textContent = t; s.className = "dot " + (cls || ""); } };
 
-async function handOver() {
+// fit:begin
+// What to send the Fermata that said `ready`: {send, review, why} (Fermata's docs/handoff.md, "The
+// page fits what it sends"). The app's own limits come in `ready`; this page keeps none. Pure, so
+// the tests run it against the published contract (tests/test_handoff.py).
+function fitHandoff(ready, name, scoreSize, review, pageSizes) {
+  const SPEAKS = 2, WRITES = 2;
+  // a Fermata from before `ready` said its version speaks 2 and checks it itself
+  if (ready.version !== undefined && ready.version !== SPEAKS) return { send: false, review: false, why: "version" };
+  const l = ready.limits;
+  if (l && (scoreSize > l.max_bytes || !new RegExp(l.name).test(name) || name.includes(".."))) return { send: false, review: false, why: "score" };
+  if (ready.review !== WRITES) return { send: true, review: false, why: "review-version" };
+  if (l && (review.questions.length > l.max_questions || pageSizes.length > l.max_pages
+      || pageSizes.some((n) => n > l.max_page_bytes) || review.questions.some((q) => !new RegExp(l.question_id).test(q.id)))) {
+    return { send: true, review: false, why: "review-limits" };
+  }
+  return { send: true, review: true, why: "" };
+}
+// fit:end
+
+let fitWhy = "";
+async function handOver(ready) {
   const review = await (await fetch("review.json")).json();
   const score = await (await fetch("score.musicxml")).arrayBuffer();
-  const moves = [score];
-  for (const p of review.scan.pages) { p.bytes = await (await fetch("scan/" + p.n)).arrayBuffer(); moves.push(p.bytes); }
-  tab.postMessage({ type: "fermata-handoff", version: 2, name: NAME, bytes: score, review }, ORIGIN, moves);
+  const pages = [];
+  for (const p of review.scan.pages) { p.bytes = await (await fetch("scan/" + p.n)).arrayBuffer(); pages.push(p.bytes); }
+  const fit = fitHandoff(ready, NAME, score.byteLength, review, pages.map((b) => b.byteLength));
+  fitWhy = fit.why;
+  if (!fit.send) {
+    settled = true;
+    say(fit.why === "version"
+      ? "This Fermata speaks another version of the handoff than this skill. Update the skill (or reload Fermata), or download the file below and drop it on Fermata."
+      : "This score is too large, or its name is one Fermata does not take. Download the file below and drop it on Fermata.");
+    document.getElementById("go").disabled = false;
+    return;
+  }
+  const msg = { type: "fermata-handoff", version: 2, name: NAME, bytes: score };
+  if (fit.review) msg.review = review;
+  tab.postMessage(msg, ORIGIN, fit.review ? [score, ...pages] : [score]);
 }
 
 addEventListener("message", async (e) => {
   if (e.origin !== ORIGIN || !tab || e.source !== tab || !e.data) return;
   const m = e.data;
-  if (m.type === "fermata-handoff-ready" && !sent) { sent = true; await handOver(); }
+  if (m.type === "fermata-handoff-ready" && !sent) { sent = true; await handOver(m); }
   else if (m.type === "fermata-handoff-done") {
     linked = !!m.review;
     await post("linked", { review: linked });
     say(linked ? "Fermata has the score. Keep this tab open while you review: it connects Fermata to Claude."
+               : fitWhy === "review-limits" ? "Fermata has the score, but the review is larger than Fermata takes. Answer the questions on this page."
                : "Fermata has the score, but this Fermata does not show the questions. Answer them on this page.");
     if (!linked) { mode = "here"; showQuestions(); }
-  } else if (m.type === "fermata-handoff-refused") { say("Fermata did not take the file. Answer the questions on this page, or drop the file on Fermata yourself."); }
+  } else if (m.type === "fermata-handoff-refused") { settled = true; say("Fermata did not take the file" + (m.reason ? " (" + String(m.reason).slice(0, 120) + ")" : "") + ". Answer the questions on this page, or drop the file on Fermata yourself."); document.getElementById("go").disabled = false; }
   else if (m.type === "fermata-review" && linked) {
     if (m.kind === "answer") await post("answer", { id: m.id, answer: m.answer, note: m.note || "" });
     else if (m.kind === "flag") await post("flag", { bar: m.bar, part: m.part || "", note: m.note || "" });

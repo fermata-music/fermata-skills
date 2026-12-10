@@ -1,23 +1,47 @@
 """The review page holds to Fermata's handoff protocol, version 2 (Fermata's docs/handoff.md).
 
-tests/handoff-v2.json is a copy of Fermata's fixtures/handoff/v2.json, the contract the app's
-own tests hold handoff.js to: change the two together. Run: python -m unittest discover tests
+The contract is Fermata's, published with the app at https://app.fermatissimo.com/handoff/v2.json,
+the same file Fermata's own tests hold handoff.js to; nothing of it is copied here. While a change
+to it is not yet deployed, HANDOFF_CONTRACT names another copy (a path or an address).
+Run: python -m unittest discover tests (node runs the page's own fitting code; without node those
+tests are skipped)
 """
 import json
 import os
 import re
 import shutil
+import subprocess
 import sys
 import tempfile
 import unittest
+import urllib.request
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SCRIPTS = os.path.join(HERE, "..", "plugins", "scan-to-score", "skills", "scan-to-score", "scripts")
 sys.path.insert(0, SCRIPTS)
 import review_server  # noqa: E402
 
-with open(os.path.join(HERE, "handoff-v2.json"), encoding="utf-8") as f:
-    CONTRACT = json.load(f)
+CONTRACT_AT = os.environ.get("HANDOFF_CONTRACT") or "https://app.fermatissimo.com/handoff/v2.json"
+
+
+def contract():
+    if re.match(r"https?://", CONTRACT_AT):
+        with urllib.request.urlopen(CONTRACT_AT, timeout=30) as r:
+            text = r.read().decode("utf-8")
+    else:
+        with open(CONTRACT_AT, encoding="utf-8") as f:
+            text = f.read()
+    try:
+        c = json.loads(text)
+    except ValueError:
+        c = None
+    # (the host answers an address it has no file for with the app's page)
+    if not isinstance(c, dict) or c.get("protocol") != "fermata-handoff" or c.get("version") != 2:
+        raise SystemExit(f"no handoff contract at {CONTRACT_AT}")
+    return c
+
+
+CONTRACT = contract()
 TEXT = CONTRACT["text"]
 
 
@@ -29,11 +53,10 @@ def write(path, text):
 def a_piece(questions):
     """A transcription folder as the skill leaves it, with no scan (review_of goes on without one)."""
     d = tempfile.mkdtemp()
-    open(os.path.join(d, "score.fmn"), "w", encoding="utf-8").write("title: An die Musik / D 547 *op.88*\n")
     os.makedirs(os.path.join(d, "questions"))
-    json.dump(questions, open(os.path.join(d, "questions", "questions.json"), "w", encoding="utf-8"))
-    json.dump({"answers": {questions[0]["id"]: {"answer": "grace", "note": ""}}} if questions else {},
-              open(os.path.join(d, "answers.json"), "w", encoding="utf-8"))
+    write(os.path.join(d, "score.fmn"), "title: An die Musik / D 547 *op.88*\n")
+    write(os.path.join(d, "questions", "questions.json"), json.dumps(questions))
+    write(os.path.join(d, "answers.json"), json.dumps({"answers": {questions[0]["id"]: {"answer": "grace", "note": ""}}}))
     return d
 
 
@@ -94,6 +117,51 @@ class Handoff(unittest.TestCase):
         for qid, a in r["answers"].items():
             self.assertLessEqual(len(a["answer"]), TEXT["answer"])
         json.dumps(r)  # what the page fetches as review.json
+
+
+    def test_the_page_fits_what_it_sends_to_the_app_it_meets(self):
+        node = shutil.which("node")
+        if not node:
+            self.skipTest("no node to run the page's code with")
+        page = review_server.PAGE
+        fit = page[page.index("// fit:begin"):page.index("// fit:end")]
+        keys = ("origin", "name", "max_bytes", "max_questions", "max_pages", "max_page_bytes", "question_id",
+                "max_options", "max_bands", "text")
+        ready = {"type": "fermata-handoff-ready", "version": CONTRACT["version"], "review": CONTRACT["review"],
+                 "limits": {k: CONTRACT[k] for k in keys}}
+        review = {"questions": [{"id": "q-1"}, {"id": "q-2"}]}
+        cases = {
+            "fits": [ready, "An die Musik.musicxml", 1000, review, [5000, 6000]],
+            "an older app": [{"type": "fermata-handoff-ready", "review": 2}, "An die Musik.musicxml", 1000, review, [5000]],
+            "another version": [{**ready, "version": 3}, "An die Musik.musicxml", 1000, review, [5000]],
+            "no version said and no review read": [{"type": "fermata-handoff-ready"}, "a.musicxml", 1000, review, [5000]],
+            "a score too large": [ready, "a.musicxml", CONTRACT["max_bytes"] + 1, review, [5000]],
+            "a name refused": [ready, "../a.musicxml", 1000, review, [5000]],
+            "another review version": [{**ready, "review": 3}, "a.musicxml", 1000, review, [5000]],
+            "too many pages": [ready, "a.musicxml", 1000, review, [10] * (CONTRACT["max_pages"] + 1)],
+            "a page too large": [ready, "a.musicxml", 1000, review, [CONTRACT["max_page_bytes"] + 1]],
+            "too many questions": [ready, "a.musicxml", 1000, {"questions": [{"id": f"q{i}"} for i in range(CONTRACT["max_questions"] + 1)]}, [10]],
+            "an id refused": [ready, "a.musicxml", 1000, {"questions": [{"id": "bad id"}]}, [10]],
+        }
+        script = "\n".join([fit, "const cases = " + json.dumps(cases) + ";",
+                            "const out = {}; for (const [k, a] of Object.entries(cases)) out[k] = fitHandoff(...a);",
+                            "console.log(JSON.stringify(out));"])
+        r = subprocess.run([node, "-e", script], capture_output=True, text=True, timeout=60)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        got = json.loads(r.stdout)
+        want = {
+            "fits": (True, True), "an older app": (True, True), "another version": (False, False),
+            "no version said and no review read": (True, False), "a score too large": (False, False),
+            "a name refused": (False, False), "another review version": (True, False), "too many pages": (True, False),
+            "a page too large": (True, False), "too many questions": (True, False), "an id refused": (True, False),
+        }
+        for k, (send, with_review) in want.items():
+            self.assertEqual((got[k]["send"], got[k]["review"]), (send, with_review), k)
+
+    def test_the_page_sends_the_version_and_reads_the_refusals_reason(self):
+        page = review_server.PAGE
+        self.assertIn("handOver(m)", page)
+        self.assertIn("m.reason", page)
 
 
 if __name__ == "__main__":
