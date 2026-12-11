@@ -26,7 +26,9 @@ CONTRACT_AT = os.environ.get("HANDOFF_CONTRACT") or "https://app.fermatissimo.co
 
 def contract():
     if re.match(r"https?://", CONTRACT_AT):
-        with urllib.request.urlopen(CONTRACT_AT, timeout=30) as r:
+        # (the host's bot check refuses urllib's default User-Agent)
+        req = urllib.request.Request(CONTRACT_AT, headers={"User-Agent": "fermata-skills-tests"})
+        with urllib.request.urlopen(req, timeout=30) as r:
             text = r.read().decode("utf-8")
     else:
         with open(CONTRACT_AT, encoding="utf-8") as f:
