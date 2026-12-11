@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """The reading step of a hand transcription, done by the Claude API one system
-at a time (docs/transcribing.md, "Reading by the API").
+at a time.
 
   transcribe-read.py WORK_DIR HEADER.fmn OUT.fmn [--model M] [--effort E]
                      [--retries N] [--only A-B] [--dry-run] [--draft D.fmn]
@@ -546,7 +546,7 @@ def main():
     ap.add_argument("header")
     ap.add_argument("out")
     ap.add_argument("--model", default="claude-fable-5-2",
-                    help="the reader; Fable 5.2 at high effort is the best measured (docs/transcribing.md)")
+                    help="the reader; Fable 5.2 at high effort is the best measured (QUALITY.md)")
     ap.add_argument("--effort", default="high", choices=["low", "medium", "high", "xhigh", "max"])
     ap.add_argument("--retries", type=int, default=1)
     ap.add_argument("--only", help="read these systems again, e.g. 3-5")

@@ -4,7 +4,7 @@
 // through https://app.fermatissimo.com/'s page), so the review page is tested
 // against the app people use; HANDOFF_JS names another copy (a path, or an
 // address), such as a Fermata checkout's apps/fermata-web/handoff.js before
-// its change is deployed. Fermata's docs/handoff.md is the protocol.
+// its change is deployed. The protocol is Fermata's; its published contract is https://app.fermatissimo.com/handoff/v2.json.
 //
 // The review of a transcription between the skill and the app, in headless
 // Chromium (playwright on NODE_PATH): the skill's own commands and server

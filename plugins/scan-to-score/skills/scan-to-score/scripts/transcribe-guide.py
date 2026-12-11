@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Reading aids for a hand transcription (docs/transcribing.md, step 2).
+"""Reading aids for a hand transcription.
 
   transcribe-guide.py layout PAGE.png [PAGE.png ...]
       Every staff found on each scanned page (its top and bottom line, in
@@ -33,7 +33,7 @@
       the piece's first and last system as page:system (1-based, in the order
       the pages are given), to leave out what precedes or follows it;
       --per-crop N bars to a crop (default 1), --scale S to enlarge them
-      (default 1.4: what read best, docs/transcribing.md); with
+      (default 1.4: what read best on the bench); with
       OUT_DIR "-" and neither, it only lists the systems found, to choose them.
 
 Needs Pillow and numpy. Scans at 300 dpi (pdftoppm -r 300) read best.

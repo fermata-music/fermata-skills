@@ -1,39 +1,35 @@
 #!/usr/bin/env python3
 """The bench: the transcription pipeline measured on many songs at once
-(Fermata's docs/transcribing.md, "The bench").
+(research/README.md).
 
-  transcribe-bench.py prepare [--corpus DIR] [--only NAME,...]
+  transcribe-bench.py prepare [--only NAME,...]
   transcribe-bench.py audiveris [--only NAME,...]
   transcribe-bench.py crops [--only NAME,...]
   transcribe-bench.py homr [--only NAME,...]
   transcribe-bench.py score CANDIDATE [--only NAME,...] [--json OUT]
 
-The songs are research/transcribe-bench.json's: a public-domain scan on
-IMSLP, the PDF pages that hold the song, and a checked transcription (the
-answer key, most from the OpenScore Lieder Corpus). The manifest's paths
-(keys, headers, hand-cut PDFs) are read from BENCH_DATA, a folder that holds
-them (today a Fermata checkout: the keys in its fixtures/, the rest in its
-git-ignored fixtures/private/); the current folder when it is not set.
-Nothing of it is committed here. Each song gets a folder
-BENCH_DATA/fixtures/private/bench/NAME/:
+The songs are research/transcribe-bench.json's: the pages of a public-domain
+scan and a checked transcription (the answer key, most from the OpenScore
+Lieder Corpus). Both are the scan-bench repository's
+(https://github.com/fermata-music/scan-bench): BENCH_DATA names a clone of
+it. Each song's work goes in BENCH_WORK/NAME/ (BENCH_DATA/work/ when it is
+not set; nothing of it is committed anywhere):
 
-  prepare     fetches the scan (IMSLP's mirror), renders its pages at 300
-              dpi (p-1.png ...; blank_below blanks where the next song
-              starts) and writes them as pages.pdf; copies the key as
+  prepare     renders the scan's pages at 300 dpi (p-1.png ...; blank_above
+              and blank_below blank where a neighbouring piece shares the
+              page) and writes them as pages.pdf; copies the key as
               key.musicxml (parts dropped and renumbered as the manifest
               says); writes header.fmn from the key (parts, key, time,
               clefs: what a person would write by hand) unless the manifest
               names one.
-              --corpus is a checkout of the When in Rome repository
-              (https://github.com/MarkGotham/When-in-Rome) at the
-              manifest's corpus_commit.
   crops       cuts the bar crops for a model's reading into work/ with
               transcribe-guide.py, where Audiveris found the systems and
               bars (its project, omr/pages.omr), the clefs from the header,
               and says whether as many bars were cut as the key has; and
               writes Audiveris's draft (transcribe-xml2fmn.py): draft.fmn.
-  audiveris   runs Audiveris (with research/audiveris-lstm.patch; $AUDIVERIS,
-              $TESSDATA_PREFIX, else this machine's paths) with the LSTM
+  audiveris   runs Audiveris ($AUDIVERIS, a build with the LSTM option of
+              research/README.md; $TESSDATA_PREFIX, tessdata_best; and
+              $AUDIVERIS_JAVA_HOME where Java is not on the path) with the LSTM
               engine in the song's language, folds its parts into the
               header's (transcribe-omr-merge.py): audiveris.musicxml.
   homr        runs homr ($HOMR; transcribe-homr.py) on the crops' pages:
@@ -49,14 +45,12 @@ A model's reading is transcribe-read.py on the song's folder:
   transcribe-read.py BENCH/NAME/work BENCH/NAME/header.fmn BENCH/NAME/RUN/score.fmn --draft BENCH/NAME/draft.fmn
 """
 import argparse
-import hashlib
 import json
 import os
 import re
 import shutil
 import subprocess
 import sys
-import urllib.parse
 import xml.etree.ElementTree as ET
 import zipfile
 
@@ -69,10 +63,10 @@ def at(file):
     """A script of the pipeline's, else one of research/'s."""
     return os.path.join(PIPELINE if os.path.exists(os.path.join(PIPELINE, file)) else HERE, file)
 ROOT = os.path.abspath(os.environ.get("BENCH_DATA") or os.getcwd())
-BENCH = os.path.join(ROOT, "fixtures", "private", "bench")
+BENCH = os.path.abspath(os.environ.get("BENCH_WORK") or os.path.join(ROOT, "work"))
 MANIFEST = os.path.join(HERE, "transcribe-bench.json")
-AUDIVERIS = os.environ.get("AUDIVERIS", "/home/user/audiveris/audiveris/app/build/install/app/bin/Audiveris")
-TESSDATA = os.environ.get("TESSDATA_PREFIX", "/home/user/tessdata-src/tessdata_best")
+AUDIVERIS = os.environ.get("AUDIVERIS")
+TESSDATA = os.environ.get("TESSDATA_PREFIX")
 LANG2 = {"ita": "it", "deu": "de", "fra": "fr", "eng": "en", "lat": "la", "spa": "es"}
 CLEF_LETTER = {"treble": "T", "bass": "B", "soprano": "S", "alto": "A", "tenor": "N", "treble8": "T"}
 
@@ -105,32 +99,17 @@ def load_xml(path):
     return ET.fromstring(text)
 
 
-def fetch_scan(song, folder):
-    out = os.path.join(folder, "scan.pdf")
-    if os.path.exists(out) and open(out, "rb").read(4) == b"%PDF":
-        return out
-    idx = str(song["imslp"])
-    page = run(["curl", "-s", "-L", f"https://imslp.org/wiki/Special:ReverseLookup/{idx}"])
-    m = re.search(r'href="/wiki/File:([^"]+)"[^>]*>#' + idx + "<", page)
-    if not m:
-        sys.exit(f"{song['name']}: IMSLP #{idx} has no file link on its work page")
-    base = urllib.parse.unquote(m.group(1)).replace(" ", "_")
-    h = hashlib.md5(base.encode()).hexdigest()
-    url = f"https://vmirror.imslp.org/files/imglnks/usimg/{h[0]}/{h[:2]}/{urllib.parse.quote('IMSLP' + idx + '-' + base)}"
-    run(["curl", "-s", "-L", "-o", out, url])
-    if open(out, "rb").read(4) != b"%PDF":
-        sys.exit(f"{song['name']}: {url} is not a PDF")
-    print(f"{song['name']}: fetched {base}")
-    return out
+def data(path):
+    """A file of the scan-bench repository's, named by the manifest."""
+    full = os.path.join(ROOT, path)
+    if not os.path.exists(full):
+        sys.exit(f"{path} is not under {ROOT}: set BENCH_DATA to a clone of "
+                 "https://github.com/fermata-music/scan-bench")
+    return full
 
 
-def write_key(song, folder, corpus):
-    src = song.get("key") and os.path.join(ROOT, song["key"])
-    if not src:
-        if not corpus:
-            sys.exit(f"{song['name']}: --corpus is needed for its key")
-        src = os.path.join(corpus, "Corpus", "OpenScore-LiederCorpus", song["corpus"], "score.mxl")
-    root = load_xml(src)
+def write_key(song, folder):
+    root = load_xml(data(song["key"]))
     drop = set(song.get("drop_parts", []))
     plist = root.find("part-list")
     for sp in list(plist):
@@ -205,9 +184,8 @@ def prepare(args):
     for song in chosen:
         folder = os.path.join(BENCH, song["name"])
         os.makedirs(folder, exist_ok=True)
-        pdf = os.path.join(ROOT, song["pdf"]) if song.get("pdf") else fetch_scan(song, folder)
-        pages = song["pages"] if not song.get("pdf") else list(range(1, 1 + int(re.search(
-            r"Pages:\s+(\d+)", run(["pdfinfo", pdf])).group(1))))
+        pdf = data(song["scan"])
+        pages = list(range(1, 1 + int(re.search(r"Pages:\s+(\d+)", run(["pdfinfo", pdf])).group(1))))
         pngs = []
         for k, p in enumerate(pages, 1):
             out = os.path.join(folder, f"p-{k}.png")
@@ -215,6 +193,9 @@ def prepare(args):
                 tmp = os.path.join(folder, "render")
                 run(["pdftoppm", "-r", "300", "-gray", "-png", "-singlefile", "-f", str(p), "-l", str(p), pdf, tmp])
                 im = Image.open(tmp + ".png").convert("L")
+                cut = song.get("blank_above", {}).get(str(p))
+                if cut:
+                    im.paste(255, (0, 0, im.width, int(im.height * cut)))
                 cut = song.get("blank_below", {}).get(str(p))
                 if cut:
                     im.paste(255, (0, int(im.height * cut), im.width, im.height))
@@ -223,10 +204,10 @@ def prepare(args):
             pngs.append(out)
         ims = [Image.open(p).convert("L") for p in pngs]
         ims[0].save(os.path.join(folder, "pages.pdf"), "PDF", resolution=300, save_all=True, append_images=ims[1:])
-        root = write_key(song, folder, args.corpus)
+        root = write_key(song, folder)
         text, clefs = header_of(song, root)
         if song.get("header"):
-            text = open(os.path.join(ROOT, song["header"]), encoding="utf-8").read()
+            text = open(data(song["header"]), encoding="utf-8").read()
         open(os.path.join(folder, "header.fmn"), "w", encoding="utf-8").write(text)
         first_bar = root.find("part/measure").get("number", "1")
         first_bar = int(first_bar) if first_bar.lstrip("-").isdigit() else 1
@@ -304,6 +285,8 @@ def homr(args):
 
 def audiveris(args):
     _, chosen = songs(args.only)
+    if not (AUDIVERIS and TESSDATA):
+        sys.exit("set AUDIVERIS to Audiveris's launcher and TESSDATA_PREFIX to a tessdata_best folder (research/README.md)")
     for song in chosen:
         folder = os.path.join(BENCH, song["name"])
         out = os.path.join(folder, "omr")
@@ -313,7 +296,8 @@ def audiveris(args):
             if os.path.exists(os.path.join(folder, stale)):
                 os.remove(os.path.join(folder, stale))
         env = dict(os.environ, TESSDATA_PREFIX=TESSDATA)
-        env["JAVA_HOME"] = os.environ.get("AUDIVERIS_JAVA_HOME", "/usr/lib/jvm/java-25-openjdk-amd64")
+        if os.environ.get("AUDIVERIS_JAVA_HOME"):
+            env["JAVA_HOME"] = os.environ["AUDIVERIS_JAVA_HOME"]
         try:
             done = subprocess.run(
                 [AUDIVERIS, "-batch", "-export",
@@ -391,7 +375,6 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
     p = sub.add_parser("prepare")
-    p.add_argument("--corpus")
     p.add_argument("--only")
     p = sub.add_parser("audiveris")
     p.add_argument("--only")

@@ -2,8 +2,7 @@
 
 This repository is where scan-to-score is written: the skill (`SKILL.md`), its scripts, the
 README, QUALITY.md and NOTICE are edited, reviewed and tagged here. Nothing here is generated from
-another repository any more (until 2026-12 it was rebuilt from Fermata; Fermata's
-`docs/skill-boundary.md` says why that stopped).
+another repository.
 
 Two things are not written here, and each has its own owner:
 
@@ -18,12 +17,11 @@ Two things are not written here, and each has its own owner:
   It downloads the release's builds and spec, checks each against the release's `SHA256SUMS`, and
   writes them with `bin/SHA256SUMS`. A change to the language is a copyist pull request and
   release, never an edit here. CI checks that what is committed is the pinned release's.
-- **The handoff protocol** the review page speaks to Fermata is Fermata's (`docs/handoff.md`
-  there). Its contract is published with the app, https://app.fermatissimo.com/handoff/v2.json,
+- **The handoff protocol** the review page speaks to Fermata is Fermata's. Its contract is published with the app, https://app.fermatissimo.com/handoff/v2.json,
   and is not copied here: the tests read it from there, and at run time the page fits what it
   sends to the limits the app states in its `ready` message (`fitHandoff` in
   `scripts/review_server.py`). While a protocol change is not yet deployed, run the tests with
-  `HANDOFF_CONTRACT` naming Fermata's `apps/fermata-web/handoff/v2.json`.
+  `HANDOFF_CONTRACT` naming a local copy of the new contract.
 
 Nothing here depends on a Fermata checkout, and Fermata depends on nothing here. This repository
 reaches Fermata only through what the app publishes: the contract and its `handoff.js`.

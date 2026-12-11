@@ -1,6 +1,5 @@
 #!/usr/bin/env python3
-"""How far a transcription is from a checked one (docs/transcribing.md,
-"Reading by the API"): the eval for a reader, a model or an effort.
+"""How far a transcription is from a checked one : the eval for a reader, a model or an effort.
 
   transcribe-eval.py CHECKED.fmn|.musicxml CANDIDATE.fmn|.musicxml [--bars] [--json OUT]
                       [--skip BAR:PART,...] [--respell BAR:OLD=NEW,...]

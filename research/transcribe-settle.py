@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Settle the bars two readings disagree on, by the model
-(Fermata's docs/transcribing.md, "Reading by the API").
+.
 
   transcribe-settle.py WORK FIRST.fmn SECOND.fmn OUT.fmn [--via claude|api]
                        [--model M] [--effort E] [--retries N] [--dry-run]

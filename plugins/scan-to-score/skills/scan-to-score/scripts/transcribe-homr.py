@@ -1,6 +1,5 @@
 #!/usr/bin/env python3
-"""homr, the open music reader, in the pipeline (docs/omr-model.md, "Phase
-0"): a second reading of the notes at no model cost, for the doubt page,
+"""homr, the open music reader, in the pipeline: a second reading of the notes at no model cost, for the doubt page,
 for a draft, and for the bars a paid reader need not read.
 
   transcribe-homr.py pages OUT_DIR PAGE.png [PAGE.png ...] [--homr BIN]

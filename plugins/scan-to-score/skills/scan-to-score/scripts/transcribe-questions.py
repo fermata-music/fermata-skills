@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """The few questions worth a person's minute, from a reading and a second
-reader that works otherwise (docs/scan-import.md, "The questions").
+reader that works otherwise.
 
   transcribe-questions.py WORK READING.fmn HOMR.musicxml OUT_DIR
                           [--checked SCORE.musicxml] [--max N]
@@ -14,7 +14,7 @@ the answers the two readers gave. OUT_DIR gets questions.json, a picture a
 question (qNN.png) and index.html, a page to answer them on, whose "Save
 answers" button downloads answers.json.
 
-What is asked, each kind measured on the fair set (docs/omr-model.md):
+What is asked, each kind measured on the fair set (QUALITY.md):
 
   key         homr read another key signature than the reading's header on
               some system: one question for the piece. homr's notes are then

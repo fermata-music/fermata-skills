@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""MusicXML to .fmn bars (docs/transcribing.md, "Audiveris, the free reader"):
+"""MusicXML to .fmn bars :
 an optical music recognition program's reading as a draft in the format.
 
   transcribe-xml2fmn.py IN.musicxml|.mxl HEADER.fmn OUT.fmn

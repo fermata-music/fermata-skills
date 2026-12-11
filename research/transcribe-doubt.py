@@ -1,7 +1,6 @@
 #!/usr/bin/env python3
 """Order a reading's bars by how much they are to be doubted, and lay them
-out for a person to proof, worst first (Fermata's docs/transcribing.md, "Towards a
-reading to trust").
+out for a person to proof, worst first.
 
   transcribe-doubt.py WORK READING.fmn OUT_DIR [--other READING2.fmn ...]
                       [--compare VERDICTS.json] [--omr BOOK.omr] [--json F]

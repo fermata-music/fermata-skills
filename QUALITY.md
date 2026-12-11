@@ -60,8 +60,10 @@ confidence, from none in forty).
 ### The bench: sixteen songs used for development
 
 Songs for voice and piano in Italian, German, French and English,
-printed 1786 to about 1910, scans from IMSLP. Fourteen keys are the
-OpenScore Lieder Corpus's checked transcriptions (CC0); the method was
+printed 1786 to 1927, scans from IMSLP. Fifteen keys are the
+OpenScore Lieder Corpus's checked transcriptions (CC0). The scans' pages
+and the keys are published as
+[scan-bench](https://github.com/fermata-music/scan-bench). The method was
 tuned on these, and homr was trained on that corpus, so the bench
 flatters both. Its figures are below for completeness; the fair set is
 the one to quote.

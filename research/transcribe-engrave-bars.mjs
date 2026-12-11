@@ -4,7 +4,7 @@
 // transcribe-compare.py cuts them from a reading) on one system with the
 // Verovio the web player uses (verovio 6.2.0's Emscripten build, as Fermata
 // pins it) and writes <name>.png beside each, for a model to compare with the
-// scan's crop (Fermata's docs/transcribing.md, "Engrave and compare"). The
+// scan's crop. The
 // toolkit is fetched once from npm through jsDelivr into research/.cache/
 // (VEROVIO_TOOLKIT names another copy); needs playwright.
 import fs from "node:fs";

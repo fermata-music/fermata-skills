@@ -9,8 +9,7 @@
                                             each file's sum is in bin/SHA256SUMS, and (online) that
                                             file is the release's own SHA256SUMS, renamed
 
-copyist: https://github.com/fermata-music/copyist (MIT OR Apache-2.0); its docs/skill-boundary
-counterpart in Fermata is docs/skill-boundary.md.
+copyist: https://github.com/fermata-music/copyist (MIT OR Apache-2.0).
 """
 import argparse
 import hashlib

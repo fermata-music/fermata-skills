@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Check a reading's pitches against the scan's noteheads, with no model
-(Fermata's docs/transcribing.md, "Checking a reading against the page").
+.
 
   transcribe-verify.py WORK READING.fmn|.musicxml [--bars] [--json OUT]
 

@@ -1,6 +1,5 @@
 #!/usr/bin/env python3
-"""Fold an OMR reading's parts back into the header's (Fermata's docs/transcribing.md,
-"Audiveris, the free reader").
+"""Fold an OMR reading's parts back into the header's.
 
   transcribe-omr-merge.py IN.musicxml HEADER.fmn OUT.musicxml
 

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Training pairs for a music-reading model, from what the transcription
-pipeline already has (Fermata's docs/omr-model.md, "Phase 1: the data", source 1).
+pipeline already has.
 
   omr-pairs.py OUT_DIR SONG_DIR [SONG_DIR ...] [--dry-run]
 
@@ -25,7 +25,7 @@ whose label is empty since rests are not kept): a free mark of the pairs homr al
 of the ones it does not, which are the ones to learn from or to distrust.
 
 The scans are public domain and the labels ours or CC0, but both stay out
-of git with the songs they come from (fixtures/private/).
+of git with the songs they come from (BENCH_WORK).
 """
 import argparse
 import collections

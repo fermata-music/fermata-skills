@@ -1,4 +1,5 @@
-"""The review page holds to Fermata's handoff protocol, version 2 (Fermata's docs/handoff.md).
+"""The review page holds to Fermata's handoff protocol, version 2
+(its published contract: https://app.fermatissimo.com/handoff/v2.json).
 
 The contract is Fermata's, published with the app at https://app.fermatissimo.com/handoff/v2.json,
 the same file Fermata's own tests hold handoff.js to; nothing of it is copied here. While a change

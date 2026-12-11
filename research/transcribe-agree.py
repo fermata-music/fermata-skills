@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """How far readings that agree can be trusted, measured against a checked
-key (Fermata's docs/transcribing.md, "Towards a reading to trust").
+key.
 
   transcribe-agree.py KEY READING [READING ...] [--compare JSON] [--heard] [--what notes|words]
                       [--json OUT]

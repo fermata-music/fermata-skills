@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """How many of a score's sung words an optical reading found, whatever
-notes it put them on (Fermata's docs/transcribing.md, "Audiveris, the free reader").
+notes it put them on.
 
   omr-lyrics-recall.py CHECKED.musicxml|.mxl CANDIDATE.musicxml|.mxl|.txt ...
 

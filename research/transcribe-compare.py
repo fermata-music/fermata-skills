@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Check a reading by engraving it: each bar of the reading engraved and
 set beside the scan's crop of that bar, the model asked only what differs
-(Fermata's docs/transcribing.md, "Engrave and compare").
+.
 
   transcribe-compare.py WORK HEADER.fmn READING.fmn OUT.json
                         [--via claude|api] [--model M] [--effort E]

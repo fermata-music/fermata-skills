@@ -1,7 +1,6 @@
 #!/usr/bin/env python3
 """Read again, by the model, the bars where a reading's pitches have no
-notehead on the page (Fermata's docs/transcribing.md, "Checking a reading against the
-page").
+notehead on the page.
 
   transcribe-recheck.py WORK HEADER.fmn READING.fmn OUT.fmn --omr BOOK.omr
                         [--via claude|api] [--model M] [--effort E]

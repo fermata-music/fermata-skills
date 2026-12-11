@@ -344,7 +344,7 @@ const say = (t) => { const s = document.getElementById("say"); if (s) s.textCont
 const status = (t, cls) => { const s = document.getElementById("status"); if (s) { s.textContent = t; s.className = "dot " + (cls || ""); } };
 
 // fit:begin
-// What to send the Fermata that said `ready`: {send, review, why} (Fermata's docs/handoff.md, "The
+// What to send the Fermata that said `ready`: {send, review, why} (the handoff protocol, "The
 // page fits what it sends"). The app's own limits come in `ready`; this page keeps none. Pure, so
 // the tests run it against the published contract (tests/test_handoff.py).
 function fitHandoff(ready, name, scoreSize, review, pageSizes) {
