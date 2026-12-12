@@ -20,6 +20,60 @@ Built for songs for voice and piano and for solo piano, in print.
 anything, on songs it had never seen; the corpus, the numbers and what
 has not been measured are in [QUALITY.md](QUALITY.md).
 
+### The open music readers on their own
+
+Before settling on homr, we tried the open optical music recognition
+(OMR) programs alone, with no language model, on songs for voice and
+piano printed 1786 to 1927 (IMSLP scans, about 300 dpi). Notes right
+means against a checked transcription, before anyone corrected
+anything. Each figure is one run.
+
+| Reader | Fair set: 8 songs it had never seen, 6,703 notes | Bench: 14 songs (Audiveris 15), most in homr's training music |
+| --- | --- | --- |
+| [homr](https://github.com/liebharc/homr) 0.7 | **88.5%** (72% to 100% a song) | 88.8% |
+| [Audiveris](https://github.com/Audiveris/audiveris) | 55.2% (seven songs) | 53.3% |
+| [Polyphonic-TrOMR](https://github.com/NetEase/Polyphonic-TrOMR), its published weights | | 46.8% |
+| [oemer](https://github.com/BreezeWhite/oemer) | | not scored: it merges the voice into the piano |
+
+- **homr** found the right number of bars on 29 of 32 bench pages and
+  keeps the voice and the piano's two staves apart. It reads no words.
+  On the three bench songs outside the corpus it was trained on, it
+  read 94.8%. It runs on a CPU at about 17 s a page. Where it fails, it
+  fails in specific ways:
+  - tuplets not marked on every group (Chausson: 60.5% of the notes,
+    with 96 to 100% of the pitches right)
+  - ottava lines, which it ignores
+  - key signatures of five or six sharps or flats (Lang 58.7%; on the
+    fair set, Godard's five flats 72% and Lassen's six 81%)
+  - a single accidental, missed now and then
+  - an extra bar on two pages
+- **Audiveris** reads the words (505 of 892 syllables on the fair
+  set) but gets barely half the notes. It was still useful for the
+  words and for finding systems and bars.
+- **oemer** and **Polyphonic-TrOMR** were dropped. homr's own models
+  build on both.
+
+**Agreement as a check.** A reading you can trust needs two readers
+that make different mistakes. On the bench's five hardest songs
+(measured 2026-11-24):
+- Claude (Fable 5.2) and homr agreed on 76.5% of the bars of a part,
+  and those bars were right 96.6% of the time.
+- Where Claude, homr and a second, independent Claude reading all
+  agreed (60% of bars), one unit in 184 was wrong (99.5% right).
+
+On the other ten bench songs, a Claude reading and homr agreed on 77%
+of the bars and were right in 98.6% of them. Two open readers checking
+each other with no language model (homr against Audiveris, say) has
+not been measured. Given Audiveris's 53%, few bars would pass.
+
+Two cautions:
+- Twelve of the fifteen bench songs are in the OpenScore Lieder
+  Corpus, which homr was trained on (as engraved renders, not these
+  scans), so the bench flatters homr. Quote the fair set instead.
+- On the bench, the reference transcriptions are not always the
+  printed edition, so "wrong" there may overstate the errors by up to
+  half.
+
 **Public-domain music only.** Claude may not be used to transcribe
 music still under copyright, and declines to. Use it on public-domain
 editions (in the US, published before 1931) or music you hold the
